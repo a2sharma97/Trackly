@@ -1,0 +1,76 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  Int              @id @default(autoincrement())
+  fullName            String
+  email               String           @unique
+  password            String
+  profilePicUrl       String?
+  resumeUrl           String?
+  refreshToken        String?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  passwordResetToken  String?          @unique
+  passwordResetExpiry DateTime?
+  applications        JobApplication[]
+  skills              Skill[]
+  resumes             Resume[]
+}
+
+model JobApplication {
+  id        Int      @id @default(autoincrement())
+  company   String
+  role      String
+  status    Status   @default(APPLIED)
+  appliedAt DateTime @default(now())
+  notes     String?
+  jobUrl    String?
+  salary    String?
+  location  String?
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    Int
+  resumeId  Int?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume    Resume?  @relation(fields: [resumeId], references: [id])
+}
+
+model Skill {
+  id        Int      @id @default(autoincrement())
+  name      String
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Resume {
+  id           Int              @id @default(autoincrement())
+  label        String
+  url          String
+  userId       Int
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications JobApplication[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+enum Status {
+  APPLIED
+  INTERVIEW
+  OFFER
+  REJECTED
+  WITHDRAWN
+}
